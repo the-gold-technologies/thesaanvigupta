@@ -1,15 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Play, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { YouTubeIcon } from "@/components/Icons";
 import { site, type Video } from "@/lib/site";
 
 /**
- * Lightweight YouTube player: shows the thumbnail and only loads the
- * iframe after a tap. Without an ID it shows a branded poster that
- * links to the channel.
+ * Lightweight YouTube player: shows the thumbnail and opens a modal pop-up
+ * window with the video player when tapped. Without an ID it shows a branded
+ * poster that links to the channel.
  */
 const TINTS = [
   {
@@ -45,6 +47,28 @@ export function VideoCard({
   className?: string;
 }) {
   const [playing, setPlaying] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock scroll and handle escape key when video popup is open
+  useEffect(() => {
+    if (playing) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") setPlaying(false);
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener("keydown", onKeyDown);
+      };
+    }
+  }, [playing]);
+
   const aspect = vertical ? "aspect-[9/16]" : "aspect-video";
   const frame = `relative block w-full overflow-hidden rounded-2xl bg-mocha shadow-[0_24px_50px_-30px_rgba(43,31,24,0.7)] ${aspect}`;
 
@@ -117,37 +141,101 @@ export function VideoCard({
     );
   }
 
-  if (playing) {
-    return (
-      <div className={`${frame} ${className}`}>
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
-          title={video.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="absolute inset-0 h-full w-full"
-        />
-      </div>
-    );
-  }
-
   return (
-    <button
-      type="button"
-      onClick={() => setPlaying(true)}
-      aria-label={`Play: ${video.title}`}
-      className={`group ${frame} ${className}`}
-    >
-      <Image
-        src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
-        alt=""
-        fill
-        sizes={vertical ? "200px" : "(min-width: 1024px) 400px, 90vw"}
-        className="object-cover transition duration-500 group-hover:scale-105"
-      />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-      {playBadge}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setPlaying(true)}
+        aria-label={`Play: ${video.title}`}
+        className={`group cursor-pointer ${frame} ${className}`}
+      >
+        <Image
+          src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+          alt=""
+          fill
+          sizes={vertical ? "200px" : "(min-width: 1024px) 400px, 90vw"}
+          className="object-cover transition duration-500 group-hover:scale-105"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+        {playBadge}
+      </button>
+
+      {/* Pop-up modal video player window */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {playing && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setPlaying(false);
+                }}
+                className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+                role="dialog"
+                aria-modal="true"
+                aria-label={video.title}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9, y: 15 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, y: 15 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className={`relative flex flex-col items-center ${
+                    vertical ? "w-[min(90vw,360px)]" : "w-[min(94vw,880px)]"
+                  }`}
+                >
+                  {/* Top bar with title and close button */}
+                  <div className="mb-2.5 flex w-full items-center justify-between gap-3 px-1">
+                    <p className="font-display text-xs sm:text-sm font-medium text-cream line-clamp-1">
+                      {video.title}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPlaying(false)}
+                      aria-label="Close video player"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/20 text-white backdrop-blur-sm transition hover:bg-white/35 hover:scale-105 cursor-pointer border border-white/25"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {/* Player Window */}
+                  <div
+                    className={`relative w-full overflow-hidden bg-black shadow-[0_25px_70px_rgba(0,0,0,0.95)] border border-white/20 ${
+                      vertical
+                        ? "aspect-[9/16] max-h-[76vh] rounded-3xl"
+                        : "aspect-video max-h-[76vh] rounded-2xl"
+                    }`}
+                  >
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&playsinline=1`}
+                      title={video.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full"
+                    />
+                  </div>
+
+                  {/* Video highlight caption below player */}
+                  {(video.highlight || video.caption) && (
+                    <div className="mt-2.5 w-full text-center px-3">
+                      <p className="text-xs text-latte line-clamp-1">
+                        {video.highlight}
+                        {video.highlight && video.caption && " · "}
+                        {video.caption}
+                      </p>
+                    </div>
+                  )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
   );
 }
 

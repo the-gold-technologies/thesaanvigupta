@@ -20,6 +20,7 @@ Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and *
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 18.18+ or Node.js 20+
 - npm, pnpm, or yarn
 
@@ -41,31 +42,31 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Starts local Next.js development server on port 3000 |
-| `npm run build` | Compiles an optimized production build |
-| `npm run start` | Starts the production server |
-| `npm run lint` | Runs ESLint checks across the codebase |
-| `npm run format` | Formats all files using Prettier |
-| `npm run format:check` | Verifies code formatting compliance |
+| Command                | Description                                          |
+| ---------------------- | ---------------------------------------------------- |
+| `npm run dev`          | Starts local Next.js development server on port 3000 |
+| `npm run build`        | Compiles an optimized production build               |
+| `npm run start`        | Starts the production server                         |
+| `npm run lint`         | Runs ESLint checks across the codebase               |
+| `npm run format`       | Formats all files using Prettier                     |
+| `npm run format:check` | Verifies code formatting compliance                  |
 
 ---
 
 ## 🗺️ Page Architecture
 
-| Route | Description |
-|---|---|
-| `/` | **Home**: Hero with rotating zodiac wheel, Vedic problem solver, services preview, interactive numerology calculator, podcast carousel, press features, reviews, awards, and booking CTAs. |
-| `/about` | **About**: Aacharya Saanvi Gupta's story, Vedic lineage, philosophy, milestones & honours timeline, client testimonials. |
-| `/services` | **Services**: Comprehensive directory of consultancies (Astrology, Vastu, Numerology, Prashna Kundali, Tarot). |
-| `/services/[slug]` | **Service Details**: Dynamic dedicated pages with targeted benefits, step-by-step consultation journey, and direct booking. |
-| `/vastu-coaching` | **Vastu Coaching**: Vedic Vastu masterclasses and certification courses, detailed syllabus, student outcomes, and enrollment. |
-| `/media` | **Media & Press**: Curated TV broadcasts (Zee News, Bharat 24), podcasts (*In Conversation with Saanvi*), interviews, and video archives. |
-| `/achievements` | **Achievements & Recognitions**: National awards, honours by dignitaries (e.g. Shri Yogi Adityanath), credential gallery, and featured articles. |
-| `/blog/[slug]` | **Articles & Knowledge**: Deep-dive Vedic guides and astrological analysis in an editorial reading format with breadcrumb navigation. |
-| `/contact` | **Contact & Consultations**: Interactive appointment form with pre-filled WhatsApp routing, location map, office coordinates, and FAQs. |
-| `/privacy-policy` | **Privacy Policy & Terms**: Data protection, consultation disclaimer, cookie usage, and legal terms. |
+| Route              | Description                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                | **Home**: Hero with rotating zodiac wheel, Vedic problem solver, services preview, interactive numerology calculator, podcast carousel, press features, reviews, awards, and booking CTAs. |
+| `/about`           | **About**: Aacharya Saanvi Gupta's story, Vedic lineage, philosophy, milestones & honours timeline, client testimonials.                                                                   |
+| `/services`        | **Services**: Comprehensive directory of consultancies (Astrology, Vastu, Numerology, Prashna Kundali, Tarot).                                                                             |
+| `/services/[slug]` | **Service Details**: Dynamic dedicated pages with targeted benefits, step-by-step consultation journey, and direct booking.                                                                |
+| `/vastu-coaching`  | **Vastu Coaching**: Vedic Vastu masterclasses and certification courses, detailed syllabus, student outcomes, and enrollment.                                                              |
+| `/media`           | **Media & Press**: Curated TV broadcasts (Zee News, Bharat 24), podcasts (_In Conversation with Saanvi_), interviews, and video archives.                                                  |
+| `/achievements`    | **Achievements & Recognitions**: National awards, honours by dignitaries (e.g. Shri Yogi Adityanath), credential gallery, and featured articles.                                           |
+| `/blog/[slug]`     | **Articles & Knowledge**: Deep-dive Vedic guides and astrological analysis in an editorial reading format with breadcrumb navigation.                                                      |
+| `/contact`         | **Contact & Consultations**: Interactive appointment form with pre-filled WhatsApp routing, location map, office coordinates, and FAQs.                                                    |
+| `/privacy-policy`  | **Privacy Policy & Terms**: Data protection, consultation disclaimer, cookie usage, and legal terms.                                                                                       |
 
 ---
 
@@ -92,15 +93,15 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 The visual identity combines warm ivory, parchment, antique bronze, and deep cocoa:
 
-| Token | Hex Value | Usage |
-|---|---|---|
-| `cream` | `#fbf7ef` | Primary light background, cards, modals |
-| `parchment` | `#f4ecdf` | Secondary warm tinted surfaces, inputs |
-| `latte` | `#e3c9a6` | Warm golden accents, highlights |
-| `bronze` | `#8a6a54` | Borders, subtle icons, badges, breadcrumbs |
-| `bronze-deep` | `#5c4334` | Subheadings, prominent bronze accents |
-| `mocha` / `midnight` | `#3e362e` | Headings, hero headers, dark button fills |
-| `cocoa` | `#2b1f18` | Body text, high-contrast dark accents |
+| Token                | Hex Value | Usage                                      |
+| -------------------- | --------- | ------------------------------------------ |
+| `cream`              | `#fbf7ef` | Primary light background, cards, modals    |
+| `parchment`          | `#f4ecdf` | Secondary warm tinted surfaces, inputs     |
+| `latte`              | `#e3c9a6` | Warm golden accents, highlights            |
+| `bronze`             | `#8a6a54` | Borders, subtle icons, badges, breadcrumbs |
+| `bronze-deep`        | `#5c4334` | Subheadings, prominent bronze accents      |
+| `mocha` / `midnight` | `#3e362e` | Headings, hero headers, dark button fills  |
+| `cocoa`              | `#2b1f18` | Body text, high-contrast dark accents      |
 
 ---
 
