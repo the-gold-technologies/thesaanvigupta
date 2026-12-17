@@ -5,8 +5,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, X } from "lucide-react";
+import {
+  ChevronDown,
+  Compass,
+  Menu,
+  Moon,
+  Sparkles,
+  Sun,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { serviceHref, services, waLink } from "@/lib/site";
+
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  "astrology-reading": Sun,
+  "vastu-consultant": Compass,
+  numerology: Sparkles,
+  "prashan-kundali": Moon,
+};
 
 const links = [
   { label: "About", href: "/about" },
@@ -111,24 +127,31 @@ export default function Navbar() {
                     }`}
                   >
                     <div className="rounded-2xl border border-bronze/15 bg-cream p-2 shadow-[0_30px_60px_-25px_rgba(43,31,24,0.45)]">
-                      {services.map((s) => (
-                        <Link
-                          key={s.slug}
-                          href={serviceHref(s)}
-                          onClick={() => {
-                            setServicesOpen(false);
-                            if (typeof document !== "undefined") {
-                              (document.activeElement as HTMLElement)?.blur();
-                            }
-                          }}
-                          className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-cocoa transition hover:bg-parchment hover:text-bronze-deep"
-                        >
-                          <span className="glyph grid h-8 w-8 place-items-center rounded-full border border-bronze/30 text-bronze">
-                            {s.glyph}
-                          </span>
-                          {s.title}
-                        </Link>
-                      ))}
+                      {services.map((s) => {
+                        const Icon = SERVICE_ICONS[s.slug];
+                        return (
+                          <Link
+                            key={s.slug}
+                            href={serviceHref(s)}
+                            onClick={() => {
+                              setServicesOpen(false);
+                              if (typeof document !== "undefined") {
+                                (document.activeElement as HTMLElement)?.blur();
+                              }
+                            }}
+                            className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-cocoa transition hover:bg-parchment hover:text-bronze-deep"
+                          >
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-bronze/30 text-bronze leading-none">
+                              {Icon ? (
+                                <Icon className="h-4 w-4" strokeWidth={1.6} />
+                              ) : (
+                                <span className="glyph">{s.glyph}</span>
+                              )}
+                            </span>
+                            {s.title}
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 </li>

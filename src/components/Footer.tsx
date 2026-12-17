@@ -106,8 +106,6 @@ export default function Footer() {
               { l: "Client Reviews", h: "/#reviews" },
               { l: "FAQs", h: "/#faq" },
               { l: "Book a Consultation", h: "/contact" },
-              { l: "Privacy Policy", h: "/privacy-policy" },
-              { l: "Terms & Conditions", h: "/terms-and-conditions" },
             ].map((x) => (
               <li key={x.l}>
                 <Link
@@ -164,29 +162,30 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-cream/50 md:flex-row">
-          <p>
-            © {new Date().getFullYear()} Aacharya Saanvi Gupta · ASG
-            Consultants. All rights reserved. ·{" "}
-            <Link
-              href="/privacy-policy"
-              className="underline-offset-4 hover:text-latte hover:underline"
-            >
-              Privacy Policy
-            </Link>{" "}
-            ·{" "}
-            <Link
-              href="/terms-and-conditions"
-              className="underline-offset-4 hover:text-latte hover:underline"
-            >
-              Terms
-            </Link>
-          </p>
-          <p className="text-center md:text-right">
-            Guidance is based on Vedic astrology, Vastu and numerology
-            traditions and is not a substitute for medical, legal or financial
-            advice.
-          </p>
+        <div className="mx-auto max-w-7xl px-6 pb-20 pt-6 sm:pb-8">
+          <div className="flex flex-col items-center justify-between gap-3 text-xs sm:flex-row">
+            <p className="text-center text-cream/65 sm:text-left">
+              © {new Date().getFullYear()} Aacharya Saanvi Gupta · ASG
+              Consultants. All rights reserved.
+            </p>
+            <div className="flex items-center gap-4 text-cream/70">
+              <Link
+                href="/privacy-policy"
+                className="transition hover:text-latte hover:underline underline-offset-4"
+              >
+                Privacy Policy
+              </Link>
+              <span className="text-cream/25" aria-hidden="true">
+                |
+              </span>
+              <Link
+                href="/terms-and-conditions"
+                className="transition hover:text-latte hover:underline underline-offset-4"
+              >
+                Terms &amp; Conditions
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

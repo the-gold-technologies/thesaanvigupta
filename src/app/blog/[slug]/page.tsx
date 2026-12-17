@@ -86,7 +86,7 @@ export default async function BlogArticlePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* ── Header: featured image as background with balanced height matching reference ── */}
+      {/* ── Header: featured image as background with smart focal framing ── */}
       <header className="parchment-sky deep relative flex min-h-[590px] items-end overflow-hidden text-cream sm:min-h-[630px] lg:min-h-[670px]">
         {post.image ? (
           <>
@@ -96,7 +96,11 @@ export default async function BlogArticlePage({ params }: Props) {
               fill
               priority
               sizes="100vw"
-              className="object-cover"
+              className={`object-cover ${
+                post.imageSize && post.imageSize.height >= post.imageSize.width
+                  ? "object-[50%_12%]"
+                  : "object-[50%_22%]"
+              }`}
             />
             {/* overlays keep the text readable on any image */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#16120e]/90 via-[#16120e]/35 via-45% to-[#16120e]/5" />
