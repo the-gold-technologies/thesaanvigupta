@@ -43,7 +43,7 @@ export default function Services({
             eyebrow="Our services"
             title="Ancient sciences,"
             script="answers for today"
-            sub="Four time-tested sciences, one goal: clear guidance and remedies you can actually follow."
+            sub="Five time-tested sciences, one goal: clear guidance and remedies you can actually follow."
           />
         )}
 

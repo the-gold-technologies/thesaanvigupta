@@ -101,11 +101,13 @@ export default function Footer() {
               { l: "About Saanvi", h: "/about" },
               { l: "Media & Videos", h: "/media" },
               { l: "Achievements", h: "/achievements" },
+              { l: "Blog", h: "/blog" },
               { l: "Free Numerology Calculator", h: "/#numerology" },
               { l: "Client Reviews", h: "/#reviews" },
               { l: "FAQs", h: "/#faq" },
               { l: "Book a Consultation", h: "/contact" },
-              { l: "Privacy Policy & Terms", h: "/privacy-policy" },
+              { l: "Privacy Policy", h: "/privacy-policy" },
+              { l: "Terms & Conditions", h: "/terms-and-conditions" },
             ].map((x) => (
               <li key={x.l}>
                 <Link
@@ -171,6 +173,13 @@ export default function Footer() {
               className="underline-offset-4 hover:text-latte hover:underline"
             >
               Privacy Policy
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href="/terms-and-conditions"
+              className="underline-offset-4 hover:text-latte hover:underline"
+            >
+              Terms
             </Link>
           </p>
           <p className="text-center md:text-right">

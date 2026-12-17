@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, CalendarDays } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
+import BlogCover from "@/components/blog/BlogCover";
 import { formatDate, type BlogPost } from "@/lib/blog";
 
 /** Full-image overlay card linking to an article on this site's /blog/[slug] page. */
@@ -20,9 +21,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       ) : (
-        <span className="parchment-sky absolute inset-0 grid place-items-center">
-          <BookOpen className="h-12 w-12 text-latte/60" />
-        </span>
+        <BlogCover category={post.category} />
       )}
 
       {/* Atmospheric dark gradient overlays to ensure text is crystal clear */}

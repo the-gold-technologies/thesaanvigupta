@@ -38,7 +38,7 @@ export default async function ServicePage({
   return (
     <div className="bg-cream text-cocoa">
       <PageHero
-        eyebrow={`Ruled by ${s.planet}`}
+        eyebrow={s.eyebrow ?? `Ruled by ${s.planet}`}
         title={s.title}
         sub={s.short}
         crumbs={[{ label: "Services" }, { label: s.title }]}
@@ -123,6 +123,17 @@ export default async function ServicePage({
                 ))}
               </ul>
               <div className="my-7 h-px bg-latte/20" />
+              {s.price && (
+                <div className="mb-6">
+                  <div className="text-xs font-semibold uppercase tracking-[0.25em] text-latte">
+                    Fee
+                  </div>
+                  <p className="mt-2 font-display text-2xl text-cream">
+                    {s.price.amount}
+                  </p>
+                  <p className="mt-1 text-xs text-cream/70">{s.price.note}</p>
+                </div>
+              )}
               <a
                 href={waLink(
                   `Namaste Saanvi ma'am, I would like to book a ${s.title} consultation.`

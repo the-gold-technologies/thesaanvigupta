@@ -59,7 +59,7 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/`                | **Home**: Hero with rotating zodiac wheel, Vedic problem solver, services preview, interactive numerology calculator, podcast carousel, press features, reviews, awards, and booking CTAs. |
 | `/about`           | **About**: Aacharya Saanvi Gupta's story, Vedic lineage, philosophy, milestones & honours timeline, client testimonials.                                                                   |
-| `/services`        | **Services**: Comprehensive directory of consultancies (Astrology, Vastu, Numerology, Prashna Kundali, Tarot).                                                                             |
+| `/services`        | **Services**: Comprehensive directory of consultancies (Astrology, Vastu, Numerology, Prashna Kundali).                                                                                    |
 | `/services/[slug]` | **Service Details**: Dynamic dedicated pages with targeted benefits, step-by-step consultation journey, and direct booking.                                                                |
 | `/vastu-coaching`  | **Vastu Coaching**: Vedic Vastu masterclasses and certification courses, detailed syllabus, student outcomes, and enrollment.                                                              |
 | `/media`           | **Media & Press**: Curated TV broadcasts (Zee News, Bharat 24), podcasts (_In Conversation with Saanvi_), interviews, and video archives.                                                  |

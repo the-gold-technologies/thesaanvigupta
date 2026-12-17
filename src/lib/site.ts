@@ -22,6 +22,8 @@ export const site = {
     facebook: "https://www.facebook.com/astrosaanvigupta/",
     linkedin: "https://www.linkedin.com/in/astrosaanvigupta",
     youtube: "https://www.youtube.com/@astrologervastuconsultants",
+    /** Telegram channel link, e.g. "https://t.me/xyz". Its card shows only once this is set. */
+    telegram: "",
   },
   instagramHandle: "astrosaanvigupta",
   /** Google Place ID (from the "write a review" link) — used for live reviews */
@@ -64,6 +66,10 @@ export type Service = {
   intro: string;
   /** Set when the service has its own dedicated page instead of /services/[slug] */
   href?: string;
+  /** Label above the page title; defaults to "Ruled by {planet}". */
+  eyebrow?: string;
+  /** Fixed fee, shown on the booking card. */
+  price?: { amount: string; note: string };
   helpsWith: string[];
   process: { title: string; text: string }[];
   youShare: string[];

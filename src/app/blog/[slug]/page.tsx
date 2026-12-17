@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, ChevronRight, Clock, Mail, Phone } from "lucide-react";
 import Reveal from "@/components/Reveal";
+import BronzeWheel from "@/components/landing/BronzeWheel";
 import { FacebookIcon, LinkedInIcon, WhatsAppIcon } from "@/components/Icons";
 import { formatDate, getLatestPosts, getPost } from "@/lib/blog";
 import { site, waLink } from "@/lib/site";
@@ -87,7 +88,7 @@ export default async function BlogArticlePage({ params }: Props) {
 
       {/* ── Header: featured image as background with balanced height matching reference ── */}
       <header className="parchment-sky deep relative flex min-h-[590px] items-end overflow-hidden text-cream sm:min-h-[630px] lg:min-h-[670px]">
-        {post.image && (
+        {post.image ? (
           <>
             <Image
               src={post.image}
@@ -101,6 +102,16 @@ export default async function BlogArticlePage({ params }: Props) {
             <div className="absolute inset-0 bg-gradient-to-t from-[#16120e]/90 via-[#16120e]/35 via-45% to-[#16120e]/5" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#16120e]/60 via-[#16120e]/20 to-transparent" />
           </>
+        ) : (
+          // no image in WordPress: the bronze zodiac wheel instead
+          <>
+            <div className="pointer-events-none absolute -right-32 top-1/2 h-[720px] w-[720px] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(134,93,54,0.55),transparent)]" />
+            <BronzeWheel
+              className="pointer-events-none absolute -right-40 top-1/2 h-[640px] w-[640px] -translate-y-1/2 opacity-40 sm:-right-24 lg:right-0"
+              stroke="#e3c9a6"
+              glyph="#e3c9a6"
+            />
+          </>
         )}
 
         <div className="relative mx-auto w-full max-w-7xl px-5 pb-12 pt-32 sm:px-6 sm:pb-14 sm:pt-36 lg:pb-16 lg:pt-40">
@@ -109,17 +120,11 @@ export default async function BlogArticlePage({ params }: Props) {
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-1.5 text-xs text-cream/70"
             >
-              <Link
-                href="/achievements"
-                className="transition hover:text-latte"
-              >
-                Achievements
+              <Link href="/" className="transition hover:text-latte">
+                Home
               </Link>
               <ChevronRight className="h-3 w-3 text-latte/60" />
-              <Link
-                href="/achievements#blog"
-                className="transition hover:text-latte"
-              >
+              <Link href="/blog" className="transition hover:text-latte">
                 Blog
               </Link>
               <ChevronRight className="h-3 w-3 text-latte/60" />

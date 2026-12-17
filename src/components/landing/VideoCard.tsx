@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Play, X } from "lucide-react";
+import { ArrowUpRight, Play, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { YouTubeIcon } from "@/components/Icons";
 import { site, type Video } from "@/lib/site";
@@ -38,12 +38,18 @@ export function VideoCard({
   video,
   vertical = false,
   badge,
+  variant = "default",
+  eyebrow = "Guidance Video",
   className = "",
 }: {
   video: Video;
   vertical?: boolean;
   /** Label for the poster's top-left tag (e.g. a channel name) */
   badge?: string;
+  /** Card layout variant */
+  variant?: "default" | "editorial";
+  /** Top-left pill label in editorial variant */
+  eyebrow?: string;
   className?: string;
 }) {
   const [playing, setPlaying] = useState(false);
@@ -143,22 +149,78 @@ export function VideoCard({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setPlaying(true)}
-        aria-label={`Play: ${video.title}`}
-        className={`group cursor-pointer ${frame} ${className}`}
-      >
-        <Image
-          src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
-          alt=""
-          fill
-          sizes={vertical ? "200px" : "(min-width: 1024px) 400px, 90vw"}
-          className="object-cover transition duration-500 group-hover:scale-105"
-        />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-        {playBadge}
-      </button>
+      {variant === "editorial" ? (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play: ${video.title}`}
+          className={`group relative flex h-full min-h-[380px] sm:min-h-[420px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-bronze/20 bg-mocha text-left shadow-[0_24px_60px_-25px_rgba(43,31,24,0.65)] transition-all duration-500 hover:-translate-y-1.5 hover:border-latte/50 hover:shadow-[0_32px_70px_-25px_rgba(43,31,24,0.85)] ${className}`}
+        >
+          <Image
+            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+            alt={video.title}
+            fill
+            sizes="(min-width: 1024px) 400px, 90vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 via-55% to-black/25 transition-opacity duration-500 group-hover:via-black/50" />
+          <div className="absolute inset-0 bg-mocha/20 mix-blend-multiply" />
+
+          {/* Top row: latte pill + play icon */}
+          <div className="relative z-10 flex items-center justify-between gap-2 p-5 sm:p-6">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-latte px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-mocha shadow-sm">
+              <Sparkles className="h-3 w-3" />
+              {eyebrow}
+            </span>
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-black/40 text-cream backdrop-blur-md transition duration-300 group-hover:scale-110 group-hover:border-latte group-hover:bg-latte group-hover:text-mocha">
+              <Play className="ml-0.5 h-4 w-4 fill-current" />
+            </span>
+          </div>
+
+          {/* Bottom content: Category pill, Title, Caption, CTA */}
+          <div className="relative z-10 flex flex-col p-5 pt-0 sm:p-6 sm:pt-0">
+            {(badge || video.highlight) && (
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cream backdrop-blur-md">
+                  {badge ?? video.highlight}
+                </span>
+              </div>
+            )}
+
+            <h3 className="font-display text-xl font-normal uppercase leading-snug text-white transition-colors duration-300 group-hover:text-latte sm:text-2xl">
+              {video.title}
+            </h3>
+
+            {video.caption && (
+              <p className="mt-2.5 line-clamp-2 text-xs font-light leading-relaxed text-cream/80 sm:text-sm">
+                {video.caption}
+              </p>
+            )}
+
+            <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-latte transition-colors duration-300 group-hover:text-cream">
+              <span>Watch video</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </div>
+          </div>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play: ${video.title}`}
+          className={`group cursor-pointer ${frame} ${className}`}
+        >
+          <Image
+            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+            alt=""
+            fill
+            sizes={vertical ? "200px" : "(min-width: 1024px) 400px, 90vw"}
+            className="object-cover transition duration-500 group-hover:scale-105"
+          />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+          {playBadge}
+        </button>
+      )}
 
       {/* Pop-up modal video player window */}
       {mounted &&

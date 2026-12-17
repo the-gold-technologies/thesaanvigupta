@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { ArrowUpRight, Mic, Newspaper, Tv } from "lucide-react";
+import { ArrowUpRight, Mic, Newspaper, Sparkles, Tv } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import { YouTubeIcon } from "@/components/Icons";
 import { Divider, Heading, PlanetDots } from "@/components/landing/Ornament";
-import { VideoCaption, VideoCard } from "@/components/landing/VideoCard";
+import { VideoCard } from "@/components/landing/VideoCard";
 import {
   guidanceVideos,
   media,
@@ -180,32 +180,49 @@ export function TvSection() {
 
         <div className="mt-14 grid gap-8 md:grid-cols-2">
           {tvFeatures.map((t, i) => (
-            <Reveal key={t.image} delay={i * 0.08}>
-              <figure>
-                <div className="rounded-[1.6rem] border border-latte/20 bg-gradient-to-b from-[#4d4339] to-[#221c17] p-2.5 shadow-[0_40px_80px_-45px_rgba(0,0,0,0.95)]">
-                  <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
-                    <Image
-                      src={t.image}
-                      alt={t.alt}
-                      fill
-                      sizes="(min-width: 768px) 540px, 90vw"
-                      className="object-cover"
-                    />
-                  </div>
-                </div>
-                <div className="mx-auto h-2.5 w-24 rounded-b-lg bg-[#221c17]" />
-                <figcaption className="mt-5 text-center">
+            <Reveal key={t.image} delay={i * 0.08} className="h-full">
+              <article className="group relative flex h-full min-h-[380px] sm:min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-latte/25 bg-mocha shadow-[0_30px_70px_-30px_rgba(0,0,0,0.9)] transition-all duration-500 hover:-translate-y-1.5 hover:border-latte/50 hover:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.95)]">
+                <Image
+                  src={t.image}
+                  alt={t.alt}
+                  fill
+                  sizes="(min-width: 768px) 540px, 90vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 via-55% to-black/25 transition-opacity duration-500 group-hover:via-black/50" />
+                <div className="absolute inset-0 bg-mocha/20 mix-blend-multiply" />
+
+                {/* Top row: National TV pill & channel wordmark */}
+                <div className="relative z-10 flex items-center justify-between gap-2 p-5 sm:p-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-latte px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-mocha shadow-sm">
+                    <Sparkles className="h-3 w-3" />
+                    National TV
+                  </span>
                   <span
-                    className={`text-xl text-latte ${WORDMARK[t.channel] ?? "font-display"}`}
+                    className={`rounded-full border border-white/20 bg-black/45 px-3 py-1 text-xs text-latte backdrop-blur-md ${WORDMARK[t.channel] ?? "font-display"}`}
                   >
                     {t.channel}
                   </span>
-                  <p className="mt-1 font-display text-lg text-cream">
+                </div>
+
+                {/* Bottom content */}
+                <div className="relative z-10 flex flex-col p-5 pt-0 sm:p-6 sm:pt-0">
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cream backdrop-blur-md">
+                      <Tv className="h-3 w-3 text-latte" />
+                      Broadcast Feature
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-xl font-normal uppercase leading-snug text-white transition-colors duration-300 group-hover:text-latte sm:text-2xl">
                     {t.title}
+                  </h3>
+
+                  <p className="mt-2.5 line-clamp-2 text-xs font-light leading-relaxed text-cream/80 sm:text-sm">
+                    {t.caption}
                   </p>
-                  <p className="mt-1 text-sm text-cream/65">{t.caption}</p>
-                </figcaption>
-              </figure>
+                </div>
+              </article>
             </Reveal>
           ))}
         </div>
@@ -244,13 +261,14 @@ export function YouTubeSection() {
         </Reveal>
 
         {/* Long-form videos */}
-        <div className="mx-auto mt-12 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {guidanceVideos.map((v, i) => (
-            <Reveal key={v.title} delay={i * 0.08}>
-              <div className="rounded-2xl ring-1 ring-umber/10 transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_50px_-30px_rgba(92,67,52,0.65)]">
-                <VideoCard video={v} />
-              </div>
-              <VideoCaption video={v} />
+            <Reveal key={v.title} delay={i * 0.08} className="h-full">
+              <VideoCard
+                video={v}
+                variant="editorial"
+                eyebrow="Guidance Video"
+              />
             </Reveal>
           ))}
         </div>

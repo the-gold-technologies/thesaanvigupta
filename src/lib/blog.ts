@@ -1,5 +1,7 @@
 /** Posts from the WordPress blog on thesaanvigupta.com (REST API), shown on this site. */
 
+import blogImages from "./blog-images.json";
+
 const WP_SITE = "https://www.thesaanvigupta.com";
 const WP_API = `${WP_SITE}/wp-json/wp/v2`;
 const REVALIDATE = 3600; // refresh posts at most once an hour
@@ -102,18 +104,41 @@ function rewriteHref(href: string) {
     /^(?:https?:\/\/(?:www\.)?thesaanvigupta\.com)?\/blog\/([a-z0-9-]+)\.html\/?$/i
   );
   if (m) return `/blog/${m[1]}`;
+  const archive = href.match(
+    /^(?:https?:\/\/(?:www\.)?thesaanvigupta\.com)?\/blog(\/(?:category|tag|author)\/[a-z0-9-]+)?\/?$/i
+  );
+  if (archive) return `/blog${archive[1] ?? ""}`;
   const pages: Record<string, string> = {
     "contact.html": "/contact",
     "about.html": "/about",
     "achievement.html": "/achievements",
     "media.html": "/media",
-    "blog.html": "/achievements#blog",
+    "blog.html": "/blog",
+    "terms-and-conditions.html": "/terms-and-conditions",
+    "vastu-tips.html": "/services/vastu-consultant",
+    "astrology-reading.html": "/services/astrology-reading",
+    "numerology.html": "/services/numerology",
+    "prashan-kundali.html": "/services/prashan-kundali",
   };
   const p = href.match(
     /^https?:\/\/(?:www\.)?thesaanvigupta\.com\/?([a-z-]+\.html)?\/?$/i
   );
   if (p) return pages[p[1] ?? ""] ?? "/";
   return href;
+}
+
+/**
+ * Blog images are downloaded into public/images/blog by
+ * scripts/sync-blog-images.mjs (runs before every build), and only those
+ * local copies are shown. This maps a WordPress upload URL to its copy.
+ */
+const LOCAL_IMAGES = new Set<string>(blogImages.images);
+/** Posts whose featured image is downloaded: listings show these first. */
+const WITH_IMAGE = new Set<number>(blogImages.postsWithImage);
+
+function localImage(url?: string) {
+  const rel = url?.match(/\/wp-content\/uploads\/([^?#"'\s]+)/i)?.[1];
+  return rel && LOCAL_IMAGES.has(rel) ? `/images/blog/${rel}` : undefined;
 }
 
 /** Strip unsafe markup and reshape WordPress output for our article styles. */
@@ -153,8 +178,20 @@ function cleanContent(html: string) {
     }
   );
 
-  // lazy-load images from the post body
-  h = h.replace(/<img\s/gi, '<img loading="lazy" ');
+  // images in the post body: our downloaded copy, or dropped if we have none
+  h = h.replace(/<img\b[^>]*>/gi, (tag) => {
+    const local = localImage(tag.match(/\ssrc="([^"]+)"/i)?.[1]);
+    if (!local) return "";
+    return tag
+      .replace(/\s(srcset|sizes|data-[a-z-]+)="[^"]*"/gi, "")
+      .replace(/\ssrc="[^"]+"/i, ` src="${local}"`)
+      .replace(/^<img\s/i, '<img loading="lazy" ');
+  });
+  // a link wrapping an image usually points at the WordPress original
+  h = h.replace(
+    /<a\s[^>]*href="[^"]*\/wp-content\/uploads\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi,
+    "$1"
+  );
 
   return h.trim();
 }
@@ -167,19 +204,29 @@ function toPost(p: WpPost): BlogPost {
     ?.flat()
     .find((t) => t.taxonomy === "category" && t.name !== "Uncategorized");
 
-  // best available image, with its natural size
-  const pick = sizes?.large ?? sizes?.medium_large;
+  // best image we hold a downloaded copy of, with its natural size
+  // (same order as scripts/sync-blog-images.mjs)
+  const candidates = [
+    sizes?.large,
+    sizes?.medium_large,
+    media?.source_url && {
+      source_url: media.source_url,
+      width: media.media_details?.width,
+      height: media.media_details?.height,
+    },
+    og?.url && { source_url: og.url, width: og.width, height: og.height },
+  ];
   let image: string | undefined;
   let w: number | undefined;
   let h: number | undefined;
-  if (pick) {
-    ({ source_url: image, width: w, height: h } = pick);
-  } else if (media?.source_url) {
-    image = media.source_url;
-    w = media.media_details?.width;
-    h = media.media_details?.height;
-  } else if (og?.url) {
-    ({ url: image, width: w, height: h } = og);
+  for (const c of candidates) {
+    const local = c ? localImage(c.source_url) : undefined;
+    if (c && local) {
+      image = local;
+      w = c.width;
+      h = c.height;
+      break;
+    }
   }
 
   return {
@@ -216,16 +263,129 @@ function addHeadingIds(html: string) {
 
 /* ───────────── API ───────────── */
 
+/** The newest posts that have an image (newest overall if too few do). */
 export async function getLatestPosts(count = 3): Promise<BlogPost[]> {
+  return (await getPosts({ limit: count })).posts;
+}
+
+export type PostPage = { posts: BlogPost[]; total: number };
+
+/** Ids of every matching post, newest first (ids only, so it stays light). */
+async function getPostIds(category?: number, tag?: number) {
+  const ids: number[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const q = new URLSearchParams({
+      page: String(page),
+      per_page: "100",
+      _fields: "id",
+    });
+    if (category) q.set("categories", String(category));
+    if (tag) q.set("tags", String(tag));
+    const res = await fetch(`${WP_API}/posts?${q}`, {
+      next: { revalidate: REVALIDATE },
+    });
+    if (!res.ok) break;
+    ids.push(...((await res.json()) as { id: number }[]).map((p) => p.id));
+    if (page >= Number(res.headers.get("x-wp-totalpages") ?? 1)) break;
+  }
+  return ids;
+}
+
+/**
+ * `limit` posts starting after the first `offset`, optionally filtered by
+ * category or tag id. Posts with an image come first, then those without;
+ * each group newest first. `total` counts every matching post.
+ */
+export async function getPosts({
+  offset = 0,
+  limit = 12,
+  category,
+  tag,
+}: {
+  offset?: number;
+  limit?: number;
+  category?: number;
+  tag?: number;
+} = {}): Promise<PostPage> {
+  try {
+    const ids = await getPostIds(category, tag);
+    const ordered = [
+      ...ids.filter((id) => WITH_IMAGE.has(id)),
+      ...ids.filter((id) => !WITH_IMAGE.has(id)),
+    ];
+    const wanted = ordered.slice(offset, offset + limit);
+    if (wanted.length === 0) return { posts: [], total: ordered.length };
+
+    const res = await fetch(
+      `${WP_API}/posts?include=${wanted.join(",")}&orderby=include&per_page=${wanted.length}&_embed=wp:featuredmedia,wp:term`,
+      { next: { revalidate: REVALIDATE } }
+    );
+    if (!res.ok) return { posts: [], total: 0 };
+    return {
+      posts: ((await res.json()) as WpPost[]).map(toPost),
+      total: ordered.length,
+    };
+  } catch {
+    return { posts: [], total: 0 };
+  }
+}
+
+/** Slug and last-modified date of every post (for the sitemap). */
+export async function getAllPostSlugs(): Promise<
+  { slug: string; modified: string }[]
+> {
+  const out: { slug: string; modified: string }[] = [];
+  try {
+    for (let page = 1; page <= 20; page++) {
+      const res = await fetch(
+        `${WP_API}/posts?per_page=100&page=${page}&_fields=slug,modified`,
+        { next: { revalidate: REVALIDATE } }
+      );
+      if (!res.ok) break;
+      out.push(...((await res.json()) as { slug: string; modified: string }[]));
+      if (page >= Number(res.headers.get("x-wp-totalpages") ?? 1)) break;
+    }
+  } catch {
+    // keep whatever was fetched
+  }
+  return out;
+}
+
+export type Term = { id: number; slug: string; name: string; count: number };
+
+/** Blog categories that have posts, largest first ("Uncategorized" left out). */
+export async function getCategories(): Promise<Term[]> {
   try {
     const res = await fetch(
-      `${WP_API}/posts?per_page=${count}&_embed=wp:featuredmedia,wp:term`,
+      `${WP_API}/categories?per_page=100&hide_empty=true&orderby=count&order=desc&_fields=id,slug,name,count`,
       { next: { revalidate: REVALIDATE } }
     );
     if (!res.ok) return [];
-    return ((await res.json()) as WpPost[]).map(toPost);
+    return ((await res.json()) as Term[])
+      .filter((t) => t.slug !== "uncategorized")
+      .map((t) => ({ ...t, name: decode(t.name) }));
   } catch {
     return [];
+  }
+}
+
+/** A category or tag by its slug. */
+export async function getTerm(
+  kind: "category" | "tag",
+  slug: string
+): Promise<Term | null> {
+  if (!/^[a-z0-9-]+$/i.test(slug)) return null;
+  const path = kind === "category" ? "categories" : "tags";
+  try {
+    const res = await fetch(
+      `${WP_API}/${path}?slug=${slug}&_fields=id,slug,name,count`,
+      { next: { revalidate: REVALIDATE } }
+    );
+    if (!res.ok) return null;
+    const [t] = (await res.json()) as Term[];
+    return t ? { ...t, name: decode(t.name) } : null;
+  } catch {
+    return null;
   }
 }
 
