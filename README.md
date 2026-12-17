@@ -55,23 +55,40 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 🗺️ Page Architecture
 
-| Route              | Description                                                                                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                | **Home**: Hero with rotating zodiac wheel, Vedic problem solver, services preview, interactive numerology calculator, podcast carousel, press features, reviews, awards, and booking CTAs. |
-| `/about`           | **About**: Aacharya Saanvi Gupta's story, Vedic lineage, philosophy, milestones & honours timeline, client testimonials.                                                                   |
-| `/services`        | **Services**: Comprehensive directory of consultancies (Astrology, Vastu, Numerology, Prashna Kundali).                                                                                    |
-| `/services/[slug]` | **Service Details**: Dynamic dedicated pages with targeted benefits, step-by-step consultation journey, and direct booking.                                                                |
-| `/vastu-coaching`  | **Vastu Coaching**: Vedic Vastu masterclasses and certification courses, detailed syllabus, student outcomes, and enrollment.                                                              |
-| `/media`           | **Media & Press**: Curated TV broadcasts (Zee News, Bharat 24), podcasts (_In Conversation with Saanvi_), interviews, and video archives.                                                  |
-| `/achievements`    | **Achievements & Recognitions**: National awards, honours by dignitaries (e.g. Shri Yogi Adityanath), credential gallery, and featured articles.                                           |
-| `/blog/[slug]`     | **Articles & Knowledge**: Deep-dive Vedic guides and astrological analysis in an editorial reading format with breadcrumb navigation.                                                      |
-| `/contact`         | **Contact & Consultations**: Interactive appointment form with pre-filled WhatsApp routing, location map, office coordinates, and FAQs.                                                    |
-| `/privacy-policy`  | **Privacy Policy & Terms**: Data protection, consultation disclaimer, cookie usage, and legal terms.                                                                                       |
+| Route                   | Description                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                     | **Home**: Hero with rotating zodiac wheel, Vedic problem solver, services preview, interactive numerology calculator, podcast carousel, press features, reviews, awards, and booking CTAs. |
+| `/about`                | **About**: Aacharya Saanvi Gupta's story, Vedic lineage, philosophy, milestones & honours timeline, client testimonials.                                                                   |
+| `/services`             | **Services**: Redirects to `/#services` (Astrology, Vastu, Numerology, Prashna Kundali).                                                                                                   |
+| `/services/[slug]`      | **Service Details**: Dedicated pages for `astrology-reading`, `vastu-consultant`, `numerology`, and `prashan-kundali`.                                                                     |
+| `/vastu-coaching`       | **Vastu Coaching**: Vedic Vastu masterclasses and certification courses, detailed syllabus, student outcomes, and enrollment.                                                              |
+| `/media`                | **Media & Press**: Curated TV broadcasts (NDTV, Zee TV), editorial guidance video cards with pop-up player, Shorts, and podcasts.                                                          |
+| `/achievements`         | **Achievements & Recognitions**: National awards, honours by dignitaries (e.g. Shri Yogi Adityanath), credential gallery, and featured articles.                                           |
+| `/blog`                 | **Blog Directory**: Paginated listing of all articles fetched from WordPress (`https://www.thesaanvigupta.com/wp-json/wp/v2`).                                                             |
+| `/blog/[slug]`          | **Articles & Knowledge**: Deep-dive Vedic guides and astrological analysis in an editorial reading format with breadcrumb navigation.                                                      |
+| `/blog/author/[slug]`   | **Author Archive**: All articles written by Aacharya Saanvi Gupta (`/blog/author/saanvigupta-astro`).                                                                                      |
+| `/blog/category/[slug]` | **Category Archive**: Articles filtered by WordPress category (e.g. `/blog/category/astrologer`, `/blog/category/numerology`).                                                             |
+| `/blog/tag/[slug]`      | **Tag Archive**: Articles filtered by WordPress tag (e.g. `/blog/tag/vastu-expert`).                                                                                                       |
+| `/contact`              | **Contact & Consultations**: Interactive appointment form with pre-filled WhatsApp routing, location map, office coordinates, and FAQs.                                                    |
+| `/privacy-policy`       | **Privacy Policy**: Data protection, consultation disclaimer, cookie usage, and privacy details.                                                                                           |
+| `/terms-and-conditions` | **Terms & Conditions**: Terms of use and service disclaimers.                                                                                                                              |
+
+### Legacy URL Redirects (`next.config.ts`)
+
+- `/services` → `/#services`
+- `/services/vastu-coaching` → `/vastu-coaching`
+- `/terms-and-conditions.html` → `/terms-and-conditions`
+- `/blog.html` → `/blog`
+- `/blog/:slug.html` → `/blog/:slug`
+- `/blog/page/:n` → `/blog?page=:n`
+- `/blog/:kind(category|tag|author)/:slug/page/:n` → `/blog/:kind/:slug?page=:n`
 
 ---
 
 ## 💎 Key Features & Interactive Components
 
+- **Pop-up Video & Shorts Player (`VideoCard.tsx`)**:
+  - Lightweight YouTube thumbnail cards (supporting both standard and `editorial` full-bleed overlay styles) that open a modal pop-up window (`9:16` for Shorts, `16:9` for videos) with backdrop/Escape dismissal.
 - **Cookie Preferences (`CookieConsent.tsx`)**:
   - Warm cream/ivory luxury dialog with instant Accept/Reject actions and `localStorage` persistence.
 - **Floating Contact Hub (`StickyContact.tsx`)**:
